@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .home-shell {
+            background: linear-gradient(135deg, #fef3c7 0%, #dbeafe 45%, #dcfce7 100%);
+            border-radius: 18px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(30, 58, 138, 0.15);
+        }
+
+        .home-title {
+            color: #1e3a8a;
+            font-weight: 800;
+        }
+
+        .todo-card {
+            background: #ffffffcc;
+            border: 1px solid #93c5fd;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .todo-table thead th {
+            background-color: #1d4ed8;
+            color: #fff;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="container mt-4">
+<div class="home-shell">
+
+    <h1 class="home-title">🏠 Home</h1>
+
+    {% if app.user %}
+
+        <div class="alert alert-success">
+            Welcome back {{ app.user.userIdentifier }} 👋
+        </div>
+
+        <a class="btn btn-primary" href="{{ path('app_todo_index') }}">
+            📋 My Todos
+        </a>
+
+        <a class="btn btn-success" href="{{ path('app_todo_new') }}">
+            ➕ Create Todo
+        </a>
+
+        <a class="btn btn-danger" href="{{ path('app_logout') }}">
+            Logout
+        </a>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            You are not logged in.
+        </div>
+
+        <a class="btn btn-primary" href="{{ path('app_login') }}">
+            Login
+        </a>
+
+        <a class="btn btn-warning text-dark" href="{{ path('app_register') }}">
+            Register
+        </a>
+
+        <hr class="my-4">
+
+        <h2 class="h4 text-primary fw-bold">Public Todo List</h2>
+
+        <div class="todo-card mb-3">
+            <p class="mb-0 text-success fw-semibold">Browse shared tasks and filter quickly.</p>
+        </div>
+
+        <form method="get" action="{{ path('app_home') }}" class="row g-2 mb-3">
+            <div class="col-sm-9">
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    class="form-control"
+                    placeholder="Search by title or description"
+                >
+            </div>
+            <div class="col-sm-3 d-grid">
+                <button class="btn btn-success" type="submit">Search</button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle todo-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Owner</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for todo in todos %}
+                        <tr>
+                            <td>{{ todo.title }}</td>
+                            <td>{{ todo.description }}</td>
+                            <td>
+                                {% if todo.isDone %}
+                                    <span class="badge bg-success">Done</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ todo.user ? todo.user.email : 'N/A' }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No todos found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% endif %}
+
+</div>
+</div>
+
+{% endblock %}

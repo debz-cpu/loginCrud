@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoginCrud — Step-by-Step Rebuild Guide</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; color: #1a1a2e; line-height: 1.7; background: #f8f9fa; }
+  .cover { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: white; padding: 80px 60px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+  .cover h1 { font-size: 42px; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px; }
+  .cover .subtitle { font-size: 20px; opacity: 0.8; margin-bottom: 40px; }
+  .cover .meta { display: flex; gap: 40px; flex-wrap: wrap; }
+  .cover .meta-item { }
+  .cover .meta-item .label { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.6; }
+  .cover .meta-item .value { font-size: 16px; font-weight: 600; margin-top: 4px; }
+  .cover .badge { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; margin-top: 30px; margin-right: 8px; }
+
+  .page { max-width: 900px; margin: 0 auto; padding: 40px 40px; background: white; }
+  .toc { background: #f0f4ff; border-left: 4px solid #4f46e5; border-radius: 8px; padding: 24px 28px; margin: 40px 0; }
+  .toc h2 { font-size: 18px; margin-bottom: 16px; color: #4f46e5; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 6px; }
+  .toc a { color: #4f46e5; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  h2.section { font-size: 26px; font-weight: 700; color: #1a1a2e; margin: 50px 0 20px; padding-top: 20px; border-top: 3px solid #4f46e5; }
+  h3.step { font-size: 18px; font-weight: 700; color: #16213e; margin: 32px 0 12px; }
+  h4 { font-size: 15px; font-weight: 700; color: #374151; margin: 20px 0 8px; }
+  p { margin-bottom: 12px; }
+  ul, ol { padding-left: 22px; margin-bottom: 14px; }
+  li { margin-bottom: 6px; }
+
+  pre { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 18px 20px; overflow-x: auto; margin: 14px 0; font-size: 13px; line-height: 1.6; }
+  code { font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace; }
+  p code, li code { background: #e0e7ff; color: #3730a3; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+
+  .warning { background: #fff7ed; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  .warning::before { content: "⚠️  "; font-weight: bold; }
+  .tip { background: #f0fdf4; border-left: 4px solid #22c55e; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  .tip::before { content: "💡  "; font-weight: bold; }
+  .error-fix { background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+  .error-fix strong { color: #dc2626; }
+
+  .file-path { display: inline-block; background: #1e293b; color: #94a3b8; font-family: monospace; font-size: 12px; padding: 3px 10px; border-radius: 4px; margin-bottom: 6px; }
+  .step-num { display: inline-block; background: #4f46e5; color: white; width: 28px; height: 28px; border-radius: 50%; text-align: center; line-height: 28px; font-size: 13px; font-weight: 700; margin-right: 10px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th { background: #1a1a2e; color: white; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; }
+  tr:nth-child(even) td { background: #f8faff; }
+
+  @media print {
+    body { background: white; }
+    .cover { min-height: auto; padding: 60px 40px; page-break-after: always; }
+    .page { padding: 20px; }
+    h2.section { page-break-before: auto; }
+    pre { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <h1>LoginCrud</h1>
+  <div class="subtitle">Step-by-Step Rebuild Guide</div>
+  <p style="opacity:0.7; max-width:500px;">Everything you need to rebuild this Symfony 8 app from scratch — commands, code changes, config edits, and pitfalls to avoid.</p>
+  <div class="meta" style="margin-top:40px;">
+    <div class="meta-item"><div class="label">Framework</div><div class="value">Symfony 8</div></div>
+    <div class="meta-item"><div class="label">PHP</div><div class="value">&gt;= 8.4</div></div>
+    <div class="meta-item"><div class="label">Database</div><div class="value">MySQL 8</div></div>
+    <div class="meta-item"><div class="label">Date</div><div class="value">May 2026</div></div>
+  </div>
+  <div style="margin-top:30px;">
+    <span class="badge">Authentication</span>
+    <span class="badge">Email Verification</span>
+    <span class="badge">Todo CRUD</span>
+    <span class="badge">EasyAdmin</span>
+    <span class="badge">Bootstrap 5</span>
+  </div>
+</div>
+
+<div class="page">
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Create the Symfony Project</a></li>
+    <li><a href="#s2">Install Required Packages</a></li>
+    <li><a href="#s3">Configure Environment (.env)</a></li>
+    <li><a href="#s4">Create the User Entity</a></li>
+    <li><a href="#s5">Create the Todo Entity</a></li>
+    <li><a href="#s6">Create & Run Migrations</a></li>
+    <li><a href="#s7">Configure Security</a></li>
+    <li><a href="#s8">Fix the LoginFormAuthenticator</a></li>
+    <li><a href="#s9">Fix the CSRF Configuration</a></li>
+    <li><a href="#s10">Registration Controller &amp; Email Verification</a></li>
+    <li><a href="#s11">Email Templates</a></li>
+    <li><a href="#s12">Security (Login) Controller</a></li>
+    <li><a href="#s13">Todo Controller &amp; Form</a></li>
+    <li><a href="#s14">Home Controller</a></li>
+    <li><a href="#s15">EasyAdmin Panel</a></li>
+    <li><a href="#s16">Common Errors &amp; Fixes</a></li>
+    <li><a href="#s17">Final Checklist</a></li>
+  </ol>
+</div>
+
+<!-- SECTION 1 -->
+<h2 class="section" id="s1"><span class="step-num">1</span> Create the Symfony Project</h2>
+<p>Open a terminal and navigate to your web root (e.g., XAMPP's <code>htdocs</code>):</p>
+<pre><code>cd /Applications/XAMPP/xamppfiles/htdocs/SymfonyPractise
+
+# Create a new Symfony webapp
+composer create-project symfony/skeleton loginCrud
+cd loginCrud
+
+# Install the webapp pack (Twig, Form, Doctrine, Security, etc.)
+composer require webapp</code></pre>
+<div class="tip">If prompted during <code>composer require webapp</code>, answer <strong>yes</strong> to Docker configuration questions (or no if you're not using Docker).</div>
+
+<!-- SECTION 2 -->
+<h2 class="section" id="s2"><span class="step-num">2</span> Install Required Packages</h2>
+<p>Install all the extra bundles this project needs:</p>
+<pre><code># Email verification for registration
+composer require symfonycasts/verify-email-bundle
+
+# EasyAdmin for the admin panel
+composer require easycorp/easyadmin-bundle
+
+# Mailer (for sending verification emails)
+composer require symfony/mailer
+
+# Security bundle (if not already included)
+composer require symfony/security-bundle</code></pre>
+
+<div class="tip">Run <code>composer require symfony/maker-bundle --dev</code> if you want to use the <code>make:</code> commands to generate boilerplate.</div>
+
+<!-- SECTION 3 -->
+<h2 class="section" id="s3"><span class="step-num">3</span> Configure Environment (.env)</h2>
+<p><span class="file-path">.env</span></p>
+<p>Set these values in your <code>.env</code> file (or create a <code>.env.local</code> to override):</p>
+<pre><code># Database (MySQL via XAMPP — no password by default)
+DATABASE_URL="mysql://root:@127.0.0.1:3306/loginCrud?serverVersion=8.0.32&amp;charset=utf8mb4"
+
+# Mailer — IMPORTANT: encode @ as %40 in the username!
+MAILER_DSN=smtp://youraddress%40gmail.com:your_app_password@smtp.gmail.com:587
+
+# Messenger (use Doctrine transport, not Redis/AMQP)
+MESSENGER_TRANSPORT_DSN=doctrine://default?auto_setup=0</code></pre>
+
+<div class="warning">For Gmail SMTP, you must use a <strong>Google App Password</strong>, not your normal Gmail password. Generate one at: myaccount.google.com → Security → App Passwords. The <code>@</code> in your email must be encoded as <code>%40</code> in the DSN URL.</div>
+
+<!-- SECTION 4 -->
+<h2 class="section" id="s4"><span class="step-num">4</span> Create the User Entity</h2>
+<p>Use the maker to generate the User entity with security support:</p>
+<pre><code>php bin/console make:user</code></pre>
+<p>Answer the prompts:</p>
+<ul>
+  <li>Name: <code>User</code></li>
+  <li>Store in database: <code>yes</code></li>
+  <li>Property for display: <code>email</code></li>
+  <li>Hash passwords: <code>yes</code></li>
+</ul>
+
+<p>Then add the <code>isVerified</code> field and the Todo relationship:</p>
+<pre><code>php bin/console make:entity User
+# Add: isVerified (boolean, default false, not nullable)</code></pre>
+
+<h4>Critical additions to src/Entity/User.php</h4>
+<p><span class="file-path">src/Entity/User.php</span></p>
+<p>Add these methods to the class (the maker may not generate all of them):</p>
+<pre><code>// Required by UserInterface — must exist or you get a fatal error
+public function eraseCredentials(): void
+{
+    // Clear temporary sensitive data
+}
+
+// Required by EasyAdmin and any form dropdown
+public function __toString(): string
+{
+    return (string) $this->email;
+}
+
+// isVerified field getter/setter
+public function isVerified(): bool
+{
+    return $this->isVerified;
+}
+
+public function setIsVerified(bool $isVerified): static
+{
+    $this->isVerified = $isVerified;
+    return $this;
+}</code></pre>
+
+<p>Add the OneToMany relationship to Todo (after creating the Todo entity):</p>
+<pre><code>#[ORM\OneToMany(targetEntity: Todo::class, mappedBy: 'user')]
+private Collection $todos;
+
+// In __construct():
+$this->todos = new ArrayCollection();</code></pre>
+
+<!-- SECTION 5 -->
+<h2 class="section" id="s5"><span class="step-num">5</span> Create the Todo Entity</h2>
+<pre><code>php bin/console make:entity Todo</code></pre>
+<p>Add these fields when prompted:</p>
+<table>
+  <tr><th>Field name</th><th>Type</th><th>Nullable</th></tr>
+  <tr><td>title</td><td>string(255)</td><td>no</td></tr>
+  <tr><td>description</td><td>text</td><td>no</td></tr>
+  <tr><td>isDone</td><td>boolean</td><td>no (default: false)</td></tr>
+  <tr><td>user</td><td>ManyToOne → User</td><td>no</td></tr>
+</table>
+
+<p><span class="file-path">src/Entity/Todo.php</span> — ensure the ManyToOne looks like this:</p>
+<pre><code>#[ORM\ManyToOne(inversedBy: 'todos')]
+#[ORM\JoinColumn(nullable: false)]
+private ?User $user = null;</code></pre>
+
+<!-- SECTION 6 -->
+<h2 class="section" id="s6"><span class="step-num">6</span> Create &amp; Run Migrations</h2>
+<pre><code># Create the database
+php bin/console doctrine:database:create
+
+# Generate migration from your entities
+php bin/console make:migration
+
+# Run the migration
+php bin/console doctrine:migrations:migrate</code></pre>
+
+<div class="tip">If you change an entity later, always run <code>make:migration</code> followed by <code>doctrine:migrations:migrate</code> again.</div>
+
+<!-- SECTION 7 -->
+<h2 class="section" id="s7"><span class="step-num">7</span> Configure Security</h2>
+<p><span class="file-path">config/packages/security.yaml</span></p>
+<pre><code>security:
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
+
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets|build)/
+            security: false
+        main:
+            lazy: true
+            provider: app_user_provider
+            custom_authenticator: App\Security\LoginFormAuthenticator
+            logout:
+                path: app_logout
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /
+
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/todo, roles: ROLE_USER }
+        - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/register, roles: PUBLIC_ACCESS }</code></pre>
+
+<!-- SECTION 8 -->
+<h2 class="section" id="s8"><span class="step-num">8</span> Fix the LoginFormAuthenticator</h2>
+<p>Generate it if it doesn't exist:</p>
+<pre><code>php bin/console make:auth
+# Choose: Login form authenticator</code></pre>
+
+<p><span class="file-path">src/Security/LoginFormAuthenticator.php</span></p>
+<p>The generated file has a TODO in <code>onAuthenticationSuccess</code>. Replace it:</p>
+<pre><code>public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
+{
+    if ($targetPath = $this->getTargetPath($request->getSession(), $firewallName)) {
+        return new RedirectResponse($targetPath);
+    }
+
+    // Redirect to home after login
+    return new RedirectResponse($this->urlGenerator->generate('app_home'));
+}</code></pre>
+
+<!-- SECTION 9 -->
+<h2 class="section" id="s9"><span class="step-num">9</span> Fix the CSRF Configuration</h2>
+<p>This is a critical step. The default <code>csrf.yaml</code> includes <code>authenticate</code> in <code>stateless_token_ids</code>, which causes login to always fail with "Invalid CSRF token".</p>
+
+<p><span class="file-path">config/packages/csrf.yaml</span></p>
+<p>Change it to <strong>only</strong> have <code>submit</code> in stateless IDs:</p>
+<pre><code>framework:
+    form:
+        csrf_protection:
+            token_id: submit
+
+    csrf_protection:
+        stateless_token_ids:
+            - submit</code></pre>
+
+<div class="warning"><strong>Do NOT add "authenticate" or "logout" to stateless_token_ids.</strong> Stateless means the token is stored in a cookie. The login form sends the CSRF token as a hidden field, which only works with session-based (stateful) tokens. Mixing them causes InvalidCsrfTokenException and login always fails.</div>
+
+<!-- SECTION 10 -->
+<h2 class="section" id="s10"><span class="step-num">10</span> Registration Controller &amp; Email Verification</h2>
+<p>Generate the registration controller:</p>
+<pre><code>php bin/console make:registration-form</code></pre>
+
+<p><span class="file-path">src/Controller/RegistrationController.php</span></p>
+<p>The key parts of the registration method:</p>
+<pre><code>#[Route('/register', name: 'app_register')]
+public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, EntityManagerInterface $entityManager): Response
+{
+    $user = new User();
+    $form = $this->createForm(RegistrationFormType::class, $user);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() &amp;&amp; $form->isValid()) {
+        $plainPassword = $form->get('plainPassword')->getData();
+        $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+
+        // Send verification email
+        $this->emailVerifier->sendEmailConfirmation('app_verify_email', $user,
+            (new TemplatedEmail())
+                ->from(new Address('youraddress@gmail.com', 'Your App'))
+                ->to((string) $user->getEmail())
+                ->subject('Please Confirm your Email')
+                ->htmlTemplate('registration/confirmation_email.html.twig')
+                ->textTemplate('registration/confirmation_email.txt.twig')
+        );
+
+        $this->addFlash('success', 'Account created. Please check your email to verify before logging in.');
+        return $this->redirectToRoute('app_login');  // ← send to login, NOT home
+    }
+
+    return $this->render('registration/register.html.twig', [
+        'registrationForm' => $form,
+    ]);
+}</code></pre>
+
+<p>The email verification route — it must work WITHOUT the user being logged in (using <code>?id=</code> query param):</p>
+<pre><code>#[Route('/verify/email', name: 'app_verify_email')]
+public function verifyUserEmail(Request $request, TranslatorInterface $translator, UserRepository $userRepository): Response
+{
+    $id = $request->query->get('id');
+    if (null === $id) {
+        $this->addFlash('verify_email_error', 'Missing verification information.');
+        return $this->redirectToRoute('app_register');
+    }
+
+    $user = $userRepository->find($id);
+    if (!$user instanceof User) {
+        $this->addFlash('verify_email_error', 'User not found.');
+        return $this->redirectToRoute('app_register');
+    }
+
+    try {
+        $this->emailVerifier->handleEmailConfirmation($request, $user);
+    } catch (VerifyEmailExceptionInterface $exception) {
+        $this->addFlash('verify_email_error', $translator->trans($exception->getReason(), [], 'VerifyEmailBundle'));
+        return $this->redirectToRoute('app_register');
+    }
+
+    $this->addFlash('success', 'Your email address has been verified.');
+    return $this->redirectToRoute('app_login');
+}</code></pre>
+
+<div class="warning">Do NOT use <code>$this->denyAccessUnlessGranted()</code> in the verify email route — the user is not logged in yet when they click the link.</div>
+
+<!-- SECTION 11 -->
+<h2 class="section" id="s11"><span class="step-num">11</span> Email Templates</h2>
+<p><span class="file-path">templates/registration/confirmation_email.html.twig</span></p>
+<pre><code>&lt;p&gt;Hi,&lt;/p&gt;
+&lt;p&gt;Please confirm your email address by clicking the button below:&lt;/p&gt;
+
+&lt;p&gt;
+    &lt;a href="{{ signedUrl }}" style="background:#4f46e5;color:white;padding:12px 24px;text-decoration:none;border-radius:6px;"&gt;
+        Confirm my Email
+    &lt;/a&gt;
+&lt;/p&gt;
+
+&lt;p&gt;This link expires {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.&lt;/p&gt;
+
+&lt;p&gt;If the button does not work, copy and paste this URL into your browser:&lt;br&gt;
+&lt;a href="{{ signedUrl }}"&gt;{{ signedUrl }}&lt;/a&gt;&lt;/p&gt;</code></pre>
+
+<p><span class="file-path">templates/registration/confirmation_email.txt.twig</span> (plain text fallback):</p>
+<pre><code>Please confirm your email by visiting this link:
+
+{{ signedUrl }}</code></pre>
+
+<!-- SECTION 12 -->
+<h2 class="section" id="s12"><span class="step-num">12</span> Security (Login) Controller</h2>
+<p><span class="file-path">src/Controller/SecurityController.php</span></p>
+<pre><code>#[Route(path: '/login', name: 'app_login')]
+public function login(AuthenticationUtils $authenticationUtils): Response
+{
+    $error = $authenticationUtils->getLastAuthenticationError();
+    $lastUsername = $authenticationUtils->getLastUsername();
+
+    return $this->render('security/login.html.twig', [
+        'last_username' => $lastUsername,
+        'error' => $error,
+    ]);
+}
+
+#[Route(path: '/logout', name: 'app_logout')]
+public function logout(): void
+{
+    throw new \LogicException('This method can be blank - intercepted by the firewall.');
+}</code></pre>
+
+<p><span class="file-path">templates/security/login.html.twig</span> — the hidden CSRF field is critical:</p>
+<pre><code>&lt;form method="post"&gt;
+    &lt;input type="email" name="email" value="{{ last_username }}" required autofocus&gt;
+    &lt;input type="password" name="password" required&gt;
+
+    &lt;!-- This exact hidden field is required for CSRF to work --&gt;
+    &lt;input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}"&gt;
+
+    &lt;input type="checkbox" name="_remember_me"&gt; Remember me
+
+    &lt;button type="submit"&gt;Sign in&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+<div class="warning">Do NOT add <code>data-controller="csrf-protection"</code> to the form. That's for UX/Stimulus and conflicts with the manual CSRF field.</div>
+
+<!-- SECTION 13 -->
+<h2 class="section" id="s13"><span class="step-num">13</span> Todo Controller &amp; Form</h2>
+<pre><code>php bin/console make:crud Todo</code></pre>
+
+<p><span class="file-path">src/Form/TodoType.php</span> — remove the <code>user</code> field (it should be set automatically):</p>
+<pre><code>public function buildForm(FormBuilderInterface $builder, array $options): void
+{
+    $builder
+        ->add('title')
+        ->add('description')
+        ->add('isDone')
+    ;
+    // Do NOT add ->add('user', EntityType::class, [...])
+    // It's a security issue and causes UX problems
+}</code></pre>
+
+<p><span class="file-path">src/Controller/TodoController.php</span> — set the user in the <code>new</code> action:</p>
+<pre><code>#[Route('/new', name: 'app_todo_new', methods: ['GET', 'POST'])]
+public function new(Request $request, EntityManagerInterface $entityManager): Response
+{
+    $todo = new Todo();
+    $form = $this->createForm(TodoType::class, $todo);
+    $form->handleRequest($request);
+
+    if ($form->isSubmitted() &amp;&amp; $form->isValid()) {
+        $todo->setUser($this->getUser());  // ← CRITICAL: assign current user
+        $entityManager->persist($todo);
+        $entityManager->flush();
+        return $this->redirectToRoute('app_todo_index');
+    }
+
+    return $this->render('todo/new.html.twig', [
+        'todo' => $todo,
+        'form' => $form,
+    ]);
+}</code></pre>
+
+<p>Restrict the index to only show the current user's todos:</p>
+<pre><code>public function index(TodoRepository $todoRepository): Response
+{
+    return $this->render('todo/index.html.twig', [
+        'todos' => $todoRepository->findBy(['user' => $this->getUser()]),
+    ]);
+}</code></pre>
+
+<!-- SECTION 14 -->
+<h2 class="section" id="s14"><span class="step-num">14</span> Home Controller</h2>
+<p>Create a public home page that shows all todos with search:</p>
+<pre><code>php bin/console make:controller Home</code></pre>
+
+<p><span class="file-path">src/Controller/HomeController.php</span></p>
+<pre><code>#[Route('/home', name: 'app_home')]
+public function index(Request $request, TodoRepository $todoRepository): Response
+{
+    $search = trim((string) $request->query->get('q', ''));
+
+    $qb = $todoRepository->createQueryBuilder('t')
+        ->leftJoin('t.user', 'u')
+        ->addSelect('u')
+        ->orderBy('t.id', 'DESC');
+
+    if ('' !== $search) {
+        $qb
+            ->andWhere('LOWER(t.title) LIKE :search OR LOWER(t.description) LIKE :search')
+            ->setParameter('search', '%'.mb_strtolower($search).'%');
+    }
+
+    $todos = $qb->setMaxResults(50)->getQuery()->getResult();
+
+    return $this->render('home/index.html.twig', [
+        'todos' => $todos,
+        'search' => $search,
+    ]);
+}</code></pre>
+
+<!-- SECTION 15 -->
+<h2 class="section" id="s15"><span class="step-num">15</span> EasyAdmin Panel</h2>
+<pre><code>php bin/console make:admin:dashboard
+php bin/console make:admin:crud --entity=User
+php bin/console make:admin:crud --entity=Todo</code></pre>
+
+<h4>DashboardController</h4>
+<p><span class="file-path">src/Controller/Admin/DashboardController.php</span></p>
+<pre><code>#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+#[IsGranted('ROLE_ADMIN')]
+class DashboardController extends AbstractDashboardController
+{
+    public function index(): Response
+    {
+        $url = $this->container->get(AdminUrlGenerator::class)
+            ->setController(UserCrudController::class)
+            ->generateUrl();
+        return $this->redirect($url);
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        return Dashboard::new()->setTitle('LoginCrud');
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkToDashboard('Dashboard', 'fa fa-home');
+        // Note: linkToCrud does NOT exist in this EasyAdmin version!
+        // Use linkTo() instead:
+        yield MenuItem::linkTo(UserCrudController::class, 'Users', 'fa fa-users');
+        yield MenuItem::linkTo(TodoCrudController::class, 'Todos', 'fa fa-list');
+    }
+}</code></pre>
+
+<div class="warning"><strong>linkToCrud() does not exist</strong> in some EasyAdmin versions. Always use <code>MenuItem::linkTo(ControllerClass::class, 'Label', 'icon')</code> instead.</div>
+
+<h4>UserCrudController</h4>
+<p><span class="file-path">src/Controller/Admin/UserCrudController.php</span></p>
+<pre><code>public function configureFields(string $pageName): iterable
+{
+    return [
+        IdField::new('id')->hideOnForm(),
+        TextField::new('email'),
+        ArrayField::new('roles'),  // ← Must use ArrayField, NOT TextField!
+    ];
+}</code></pre>
+
+<div class="warning">The <code>roles</code> field is a PHP array. Using <code>TextField</code> will throw a RuntimeException. Always use <code>ArrayField</code>.</div>
+
+<h4>TodoCrudController</h4>
+<p><span class="file-path">src/Controller/Admin/TodoCrudController.php</span></p>
+<pre><code>public function configureFields(string $pageName): iterable
+{
+    return [
+        IdField::new('id')->hideOnForm(),
+        TextField::new('title'),
+        TextareaField::new('description'),
+        BooleanField::new('isDone'),
+        AssociationField::new('user'),  // ← Links to User entity
+    ];
+}</code></pre>
+
+<div class="warning">Without the <code>AssociationField::new('user')</code>, creating a todo in admin will throw a NOT NULL constraint violation because <code>user_id</code> is null.</div>
+
+<!-- SECTION 16 -->
+<h2 class="section" id="s16"><span class="step-num">16</span> Common Errors &amp; Fixes</h2>
+
+<div class="error-fix">
+  <strong>Error: "Autowiring failed for VerifyEmailHelperInterface"</strong><br>
+  Fix: <code>composer require symfonycasts/verify-email-bundle</code>
+</div>
+
+<div class="error-fix">
+  <strong>Error: "Invalid CSRF token" on every login attempt</strong><br>
+  Fix: Remove <code>authenticate</code> from <code>stateless_token_ids</code> in <code>config/packages/csrf.yaml</code>.
+  Only keep <code>submit</code> in that list.
+</div>
+
+<div class="error-fix">
+  <strong>Error: "Call to undefined method eraseCredentials()"</strong><br>
+  Fix: Add <code>public function eraseCredentials(): void {}</code> to your User entity.
+</div>
+
+<div class="error-fix">
+  <strong>Error: "Object of class User could not be converted to string"</strong><br>
+  Fix: Add <code>public function __toString(): string { return (string) $this->email; }</code> to your User entity.
+</div>
+
+<div class="error-fix">
+  <strong>Error: "Column 'user_id' cannot be null" when creating todo in admin</strong><br>
+  Fix: Add <code>AssociationField::new('user')</code> to <code>TodoCrudController::configureFields()</code>.
+</div>
+
+<div class="error-fix">
+  <strong>Error: "roles field can't be converted to string" in EasyAdmin</strong><br>
+  Fix: Use <code>ArrayField::new('roles')</code> instead of <code>TextField::new('roles')</code>.
+</div>
+
+<div class="error-fix">
+  <strong>Error: Emails not sending (no error but no email arrives)</strong><br>
+  Fix: The <code>@</code> in the Gmail address in MAILER_DSN must be encoded as <code>%40</code>.<br>
+  Wrong: <code>smtp://user@gmail.com:pass@smtp.gmail.com:587</code><br>
+  Right: <code>smtp://user%40gmail.com:pass@smtp.gmail.com:587</code>
+</div>
+
+<div class="error-fix">
+  <strong>Error: "Undefined method linkToCrud" in DashboardController</strong><br>
+  Fix: Use <code>MenuItem::linkTo(ControllerFqcn::class, 'Label', 'icon')</code> instead.
+</div>
+
+<!-- SECTION 17 -->
+<h2 class="section" id="s17"><span class="step-num">17</span> Final Checklist</h2>
+<table>
+  <tr><th>Item</th><th>What to verify</th></tr>
+  <tr><td>User entity</td><td>Has <code>eraseCredentials()</code>, <code>__toString()</code>, <code>isVerified</code>, <code>OneToMany todos</code></td></tr>
+  <tr><td>Todo entity</td><td>Has <code>ManyToOne user</code> with <code>nullable: false</code></td></tr>
+  <tr><td>Migrations</td><td>All ran successfully (<code>doctrine:migrations:status</code>)</td></tr>
+  <tr><td>CSRF config</td><td><code>csrf.yaml</code> does NOT have <code>authenticate</code> in stateless_token_ids</td></tr>
+  <tr><td>Login form</td><td>Has <code>&lt;input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}"&gt;</code></td></tr>
+  <tr><td>TodoType form</td><td>Does NOT expose the <code>user</code> field</td></tr>
+  <tr><td>TodoController::new()</td><td>Calls <code>$todo->setUser($this->getUser())</code> before persist</td></tr>
+  <tr><td>Authenticator</td><td><code>onAuthenticationSuccess()</code> redirects to <code>app_home</code>, not throws exception</td></tr>
+  <tr><td>MAILER_DSN</td><td><code>@</code> in username is encoded as <code>%40</code></td></tr>
+  <tr><td>EasyAdmin roles field</td><td>Uses <code>ArrayField</code>, not <code>TextField</code></td></tr>
+  <tr><td>EasyAdmin todo form</td><td>Includes <code>AssociationField::new('user')</code></td></tr>
+  <tr><td>MenuItem</td><td>Uses <code>linkTo()</code>, not <code>linkToCrud()</code></td></tr>
+  <tr><td>Verify email route</td><td>Does NOT require login (uses <code>?id=</code> param to find user)</td></tr>
+</table>
+
+<h3 class="step" style="margin-top:40px;">Start the server</h3>
+<pre><code># Option 1: PHP built-in server
+php -S 127.0.0.1:8000 -t public
+
+# Option 2: Symfony CLI
+symfony server:start
+
+# Option 3: XAMPP (place project in htdocs, access via localhost)</code></pre>
+
+<h3 class="step">Useful console commands</h3>
+<pre><code># Clear cache
+php bin/console cache:clear
+
+# Check for config errors
+php bin/console lint:container
+
+# Check Twig templates
+php bin/console lint:twig templates/
+
+# List all routes
+php bin/console debug:router
+
+# Hash a password manually
+php bin/console security:hash-password yourpassword
+
+# View current security config
+php bin/console debug:config security</code></pre>
+
+<br>
+<hr style="margin:40px 0; border:none; border-top:2px solid #e5e7eb;">
+<p style="text-align:center; color:#9ca3af; font-size:12px;">LoginCrud Rebuild Guide — Generated May 2026</p>
+
+</div>
+</body>
+</html>
